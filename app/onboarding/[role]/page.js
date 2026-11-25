@@ -22,9 +22,12 @@ const DASHBOARD_HOME = {
 
 // Where each role lands the first time, right after finishing onboarding. A new
 // partner's first job is to customise their storefront, not stare at an empty
-// dashboard (profile + payout details live in partner Account settings).
+// dashboard (profile + payout details live in partner Account settings). A new
+// merchant likewise needs pickup address/phone/state filled in (see Store
+// Details' Complete/Missing badge there) before an empty dashboard is useful.
 const FIRST_RUN_DEST = {
   ...DASHBOARD_HOME,
+  merchant: "/merchant/account",
   partner: "/partner/customize",
 };
 
