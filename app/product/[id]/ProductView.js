@@ -313,9 +313,8 @@ function ProductDetail() {
   const stockLeft = needsSelection ? null : resolved.maxQty;
   const outOfStock = !needsSelection && resolved.inStock === false;
   const canAlert = outOfStock && product.backInStockAlerts;
-  // Delivery coverage is currently Lagos and Abuja only, plus a named
-  // merchant exemption the backend knows about - mirrors the actual
-  // cart/checkout gate instead of re-deriving it from `location` here.
+  // Mirrors the actual cart/checkout coverage gate (backend-driven per
+  // product/location) instead of re-deriving it here.
   const outOfCoverage = !!product.outOfCoverage;
 
   const handleAlert = async () => {
