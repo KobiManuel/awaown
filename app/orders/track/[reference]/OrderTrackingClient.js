@@ -61,7 +61,7 @@ export default function OrderTrackingClient() {
     if (!justPlaced || !order || purchaseTracked.current) return;
     purchaseTracked.current = true;
     const purchaseParams = {
-      content_ids: order.items.map((i) => i.productId ?? i.id),
+      content_ids: order.items.map((i) => i.variantId ?? i.productId ?? i.id),
       content_type: "product",
       num_items: order.items.length,
       value: order.total,

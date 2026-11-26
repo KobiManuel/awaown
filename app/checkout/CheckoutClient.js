@@ -234,7 +234,7 @@ function CheckoutInner() {
     setError("");
     setBusy(true);
     const eventParams = {
-      content_ids: checkoutItems.map((i) => i.productId),
+      content_ids: checkoutItems.map((i) => i.variantId ?? i.productId),
       content_type: "product",
       num_items: checkoutItems.length,
       value: total,

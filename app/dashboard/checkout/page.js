@@ -218,8 +218,8 @@ export default function CheckoutPage() {
     setBusy(true);
     const eventParams = {
       content_ids: isBuyNow
-        ? [buyNow.productId]
-        : items.map((i) => i.productId ?? i.id),
+        ? [buyNow.variantId ?? buyNow.productId]
+        : items.map((i) => i.variantId ?? i.productId ?? i.id),
       content_type: "product",
       num_items: items.length,
       value: total,
