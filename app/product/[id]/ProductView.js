@@ -56,6 +56,7 @@ import { useCommerce } from "@/lib/useCommerce";
 import { usePartnerCart } from "@/lib/usePartnerCart";
 import { errorMessage } from "@/lib/api/errorMessage";
 import { trackMetaEvent } from "@/lib/metaPixel";
+import { trackTikTokEvent } from "@/lib/tiktokPixel";
 
 function ProductDetail() {
   const { id } = useParams();
@@ -139,13 +140,15 @@ function ProductDetail() {
 
   useEffect(() => {
     if (!displayProduct) return;
-    trackMetaEvent("ViewContent", {
+    const eventParams = {
       content_ids: [displayProduct.productId ?? displayProduct.id],
       content_type: "product",
       content_name: displayProduct.title,
       value: displayProduct.price ?? 0,
       currency: "NGN",
-    });
+    };
+    trackMetaEvent("ViewContent", eventParams);
+    trackTikTokEvent("ViewContent", eventParams);
   }, [displayProduct]);
 
   const resolved = useMemo(

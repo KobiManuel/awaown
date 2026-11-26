@@ -7,6 +7,7 @@ import PublicCommerceGate from "@/app/Components/Providers/PublicCommerceGate";
 import StoreContextTracker from "@/app/Components/Providers/StoreContextTracker";
 import GoogleAnalytics from "@/app/Components/Providers/GoogleAnalytics";
 import MetaPixel from "@/app/Components/Providers/MetaPixel";
+import TikTokPixel from "@/app/Components/Providers/TikTokPixel";
 import ModalRoot from "@/app/Components/Modals/ModalRoot";
 import { SITE_URL } from "@/lib/site-config";
 
@@ -68,6 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <StoreContextTracker />
             <GoogleAnalytics />
             <MetaPixel />
+            <TikTokPixel />
           </Suspense>
           {children}
           {/* <PublicWhatsAppButton /> */}

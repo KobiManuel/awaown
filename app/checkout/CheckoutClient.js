@@ -33,6 +33,7 @@ import { startPaystackCheckout, usePaystackReturnReset } from "@/lib/paystack";
 import FezDeliveryBanner from "@/app/Components/Delivery/FezDeliveryBanner";
 import DeliveryEtaBanner from "@/app/Components/Delivery/DeliveryEtaBanner";
 import { trackMetaEvent } from "@/lib/metaPixel";
+import { trackTikTokEvent } from "@/lib/tiktokPixel";
 
 const FIELD =
   "w-full rounded-[8px] border border-shop-border bg-white px-3 py-2.5 text-[13.5px] outline-none focus:border-shop-accent-1";
@@ -232,13 +233,15 @@ function CheckoutInner() {
     if (busy || !isValid || !checkoutItems.length || shippingLoading) return;
     setError("");
     setBusy(true);
-    trackMetaEvent("InitiateCheckout", {
+    const eventParams = {
       content_ids: checkoutItems.map((i) => i.productId),
       content_type: "product",
       num_items: checkoutItems.length,
       value: total,
       currency: "NGN",
-    });
+    };
+    trackMetaEvent("InitiateCheckout", eventParams);
+    trackTikTokEvent("InitiateCheckout", eventParams);
     try {
       const res = await guestCheckoutDirect({
         items: checkoutItems.map((i) => ({

@@ -24,6 +24,7 @@ import StoreThemeShell from "@/app/Components/PartnerStore/StoreThemeShell";
 import FezDeliveryBanner from "@/app/Components/Delivery/FezDeliveryBanner";
 import DeliveryEtaBanner from "@/app/Components/Delivery/DeliveryEtaBanner";
 import { trackMetaEvent } from "@/lib/metaPixel";
+import { trackTikTokEvent } from "@/lib/tiktokPixel";
 
 // Shown only while the real quote is loading, or if it fails - the actual
 // charge always comes from the backend's own computeShipping() at order
@@ -215,7 +216,7 @@ export default function CheckoutPage() {
     if (busy || !items.length) return;
     setError("");
     setBusy(true);
-    trackMetaEvent("InitiateCheckout", {
+    const eventParams = {
       content_ids: isBuyNow
         ? [buyNow.productId]
         : items.map((i) => i.productId ?? i.id),
@@ -223,7 +224,9 @@ export default function CheckoutPage() {
       num_items: items.length,
       value: total,
       currency: "NGN",
-    });
+    };
+    trackMetaEvent("InitiateCheckout", eventParams);
+    trackTikTokEvent("InitiateCheckout", eventParams);
     try {
       const res = await checkout({
         addressId: isDigitalOnly ? undefined : addressId,

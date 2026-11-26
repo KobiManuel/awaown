@@ -16,6 +16,7 @@ import { errorMessage } from "@/lib/api/errorMessage";
 import StoreThemeShell from "@/app/Components/PartnerStore/StoreThemeShell";
 import DisputeModal from "@/app/Components/Orders/DisputeModal";
 import { trackMetaEvent } from "@/lib/metaPixel";
+import { trackTikTokEvent } from "@/lib/tiktokPixel";
 import { useDigitalDownload } from "@/lib/useDigitalDownload";
 
 // Same list requestRefund() accepts server-side - kept in sync manually since
@@ -65,17 +66,15 @@ export default function PartnerStoreOrderDetailPage() {
   useEffect(() => {
     if (!justPlaced || !order || purchaseTracked.current) return;
     purchaseTracked.current = true;
-    trackMetaEvent(
-      "Purchase",
-      {
-        content_ids: order.items.map((i) => i.productId ?? i.id),
-        content_type: "product",
-        num_items: order.items.length,
-        value: order.total,
-        currency: "NGN",
-      },
-      `purchase-${reference}`,
-    );
+    const purchaseParams = {
+      content_ids: order.items.map((i) => i.productId ?? i.id),
+      content_type: "product",
+      num_items: order.items.length,
+      value: order.total,
+      currency: "NGN",
+    };
+    trackMetaEvent("Purchase", purchaseParams, `purchase-${reference}`);
+    trackTikTokEvent("CompletePayment", purchaseParams, `purchase-${reference}`);
   }, [justPlaced, order, reference]);
 
   const handleConfirmDelivery = async () => {
