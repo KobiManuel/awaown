@@ -31,6 +31,7 @@ import {
 import { errorMessage } from "@/lib/api/errorMessage";
 import { startPaystackCheckout, usePaystackReturnReset } from "@/lib/paystack";
 import FezDeliveryBanner from "@/app/Components/Delivery/FezDeliveryBanner";
+import DeliveryEtaBanner from "@/app/Components/Delivery/DeliveryEtaBanner";
 import { trackMetaEvent } from "@/lib/metaPixel";
 
 const FIELD =
@@ -140,6 +141,20 @@ function CheckoutInner() {
   const isDigitalOnly =
     checkoutItems.length > 0 &&
     checkoutItems.every((i) => i.deliveryType === "DIGITAL");
+
+  // Whether every physical item in this order ships from the same state the
+  // buyer is having it delivered to - drives the 24-48h vs 5-7 working day
+  // estimate shown below. null (not interstate vs same-state, just "unknown
+  // yet") until a delivery state is picked.
+  const physicalItems = checkoutItems.filter((i) => i.deliveryType !== "DIGITAL");
+  const sameStateDelivery =
+    isDigitalOnly || !form.state || physicalItems.length === 0
+      ? null
+      : physicalItems.every(
+          (i) =>
+            i.location &&
+            i.location.trim().toLowerCase() === form.state.trim().toLowerCase(),
+        );
 
   const phoneValid = isValidNigerianPhone(form.phone);
   const isValid =
@@ -478,6 +493,7 @@ function CheckoutInner() {
           {!isDigitalOnly && (
             <FezDeliveryBanner status="Nationwide tracked delivery" />
           )}
+          <DeliveryEtaBanner sameState={sameStateDelivery} />
         </div>
 
         <div className="mt-4 flex flex-col gap-4 lg:mt-0">

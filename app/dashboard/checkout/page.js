@@ -22,6 +22,7 @@ import { startPaystackCheckout, usePaystackReturnReset } from "@/lib/paystack";
 import { readBuyNow, clearBuyNow } from "@/lib/express-checkout";
 import StoreThemeShell from "@/app/Components/PartnerStore/StoreThemeShell";
 import FezDeliveryBanner from "@/app/Components/Delivery/FezDeliveryBanner";
+import DeliveryEtaBanner from "@/app/Components/Delivery/DeliveryEtaBanner";
 import { trackMetaEvent } from "@/lib/metaPixel";
 
 // Shown only while the real quote is loading, or if it fails - the actual
@@ -93,6 +94,20 @@ export default function CheckoutPage() {
   // Nothing to ship at all - no address to collect, no Fez quote to fetch.
   const isDigitalOnly =
     items.length > 0 && items.every((i) => i.deliveryType === "DIGITAL");
+
+  // Whether every physical item ships from the same state the buyer picked
+  // for delivery - drives the 24-48h vs 5-7 working day estimate below. null
+  // (unknown yet) until an address is selected.
+  const destState = addresses?.find((a) => a.id === addressId)?.state;
+  const physicalItems = items.filter((i) => i.deliveryType !== "DIGITAL");
+  const sameStateDelivery =
+    isDigitalOnly || !destState || physicalItems.length === 0
+      ? null
+      : physicalItems.every(
+          (i) =>
+            i.location &&
+            i.location.trim().toLowerCase() === destState.trim().toLowerCase(),
+        );
 
   const { data: shippingQuote, isFetching: shippingLoading } =
     useGetShippingQuoteQuery(
@@ -527,6 +542,7 @@ export default function CheckoutPage() {
                     : "Nationwide tracked delivery"
                 }
               />
+              <DeliveryEtaBanner sameState={sameStateDelivery} className="mt-2" />
             </div>
           )}
 
