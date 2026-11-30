@@ -74,10 +74,12 @@ const AppFrame = ({
     profile &&
     !profile.termsAcceptedAt;
 
-  // Legacy-vendor product review (see MerchantProfile.productsNeedReview,
-  // set by the one-off migration backfill). Gated on termsAcceptedAt already
-  // being set so this never shows alongside (or before) needsTerms above -
-  // a merchant who needs both always clears terms first.
+  // Product review gate (see MerchantProfile.productsNeedReview) - set by the
+  // one-off legacy migration backfill, and reused as-is when a reinstated
+  // merchant's previously-archived listings need a fresh look before they go
+  // live again. Gated on termsAcceptedAt already being set so this never
+  // shows alongside (or before) needsTerms above - a merchant who needs both
+  // always clears terms first.
   const needsProductReview =
     role === "merchant" &&
     authed &&

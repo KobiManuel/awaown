@@ -144,12 +144,15 @@ function ReviewRow({ product }) {
 
 /**
  * Full-screen, uncloseable - same pattern as MerchantTermsGate. Blocks a
- * legacy merchant's first post-migration login until every product
- * auto-hidden by the backfill (MerchantProfile.productsNeedReview) has an
- * explicit decision. Resolves itself: each decision clears the product's
- * own needsVendorReview flag server-side, and once none remain the backend
- * also clears productsNeedReview, which invalidates "Me" and makes
- * AppFrame's gate unmount - no separate "I'm done" button needed.
+ * merchant's next login until every product flagged for review
+ * (MerchantProfile.productsNeedReview) has an explicit decision - originally
+ * built for the one-off legacy WooCommerce migration backfill, and reused
+ * as-is for a reinstated merchant whose listings were auto-hidden while
+ * their account was removed (same flags, no code difference). Resolves
+ * itself: each decision clears the product's own needsVendorReview flag
+ * server-side, and once none remain the backend also clears
+ * productsNeedReview, which invalidates "Me" and makes AppFrame's gate
+ * unmount - no separate "I'm done" button needed.
  */
 export default function ProductReviewGate() {
   const { data, isLoading } = useGetMerchantReviewQueueQuery();
@@ -166,8 +169,8 @@ export default function ProductReviewGate() {
             Review your listings before they go live
           </p>
           <p className="text-[11.5px] text-shop-text/60">
-            These were migrated from your old store and have been hidden from
-            shoppers until you confirm the price and stock are still correct.
+            These have been hidden from shoppers until you confirm the price
+            and stock are still correct.
           </p>
         </div>
       </div>
