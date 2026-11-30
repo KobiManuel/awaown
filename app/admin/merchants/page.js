@@ -3,7 +3,7 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BadgeCheck, Ban, Play, ChevronRight, Trash2, MapPin, Search, Download, Loader2 } from "lucide-react";
+import { BadgeCheck, Ban, Play, ChevronRight, Trash2, MapPin, Search, Download, Loader2, RotateCcw } from "lucide-react";
 import AppHeader from "@/app/Components/Dashboard/AppHeader";
 import { useToast } from "@/app/Components/Dashboard/ToastContext";
 import { useConfirm } from "@/app/Components/Admin/ConfirmDialog";
@@ -30,6 +30,10 @@ function AdminMerchantsInner() {
   const searchParams = useSearchParams();
   const verificationFilter =
     searchParams.get("verification") === "PENDING" ? "PENDING" : "";
+  // Separate param from `verification` above (kept as-is - the admin home
+  // page's "Action Required" card deep-links to ?verification=PENDING) so
+  // the two quick filters stay independently linkable.
+  const reinstatedFilter = searchParams.get("tag") === "REINSTATED";
   const { data, isLoading } = useGetAdminMerchantsQuery();
   const [setStatus] = useSetAdminMerchantStatusMutation();
   const [reviewKyc] = useReviewAdminMerchantKycMutation();
@@ -43,15 +47,25 @@ function AdminMerchantsInner() {
     showToast(ok ? "Merchants exported" : "Couldn't export merchants");
   };
 
-  const setVerificationFilter = (value) => {
+  const activeQuickFilter = verificationFilter
+    ? "PENDING"
+    : reinstatedFilter
+      ? "REINSTATED"
+      : "";
+  const setQuickFilter = (value) => {
     router.replace(
-      value ? `/admin/merchants?verification=${value}` : "/admin/merchants",
+      value === "PENDING"
+        ? "/admin/merchants?verification=PENDING"
+        : value === "REINSTATED"
+          ? "/admin/merchants?tag=REINSTATED"
+          : "/admin/merchants",
     );
   };
 
   const allMerchants = data?.items ?? [];
   const merchants = allMerchants
     .filter((m) => !verificationFilter || m.verification === verificationFilter)
+    .filter((m) => !reinstatedFilter || m.reinstated)
     .filter(
       (m) =>
         !q ||
@@ -173,13 +187,14 @@ function AdminMerchantsInner() {
         {[
           { value: "", label: "All" },
           { value: "PENDING", label: "Pending verification" },
+          { value: "REINSTATED", label: "Reinstated" },
         ].map((f) => (
           <button
             key={f.value}
             type="button"
-            onClick={() => setVerificationFilter(f.value)}
+            onClick={() => setQuickFilter(f.value)}
             className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
-              verificationFilter === f.value
+              activeQuickFilter === f.value
                 ? "bg-shop-accent-1 text-white"
                 : "bg-shop-bg text-shop-text hover:bg-shop-accent-1-light"
             }`}
@@ -198,7 +213,7 @@ function AdminMerchantsInner() {
           <div className="flex items-center justify-between">
             <p className="text-[13px] font-semibold text-shop-heading">Merchants</p>
             <p className="text-[12px] font-medium text-shop-text/60">
-              {q || verificationFilter
+              {q || activeQuickFilter
                 ? `${merchants.length} of ${allMerchants.length}`
                 : `${allMerchants.length} total`}
             </p>
@@ -243,6 +258,12 @@ function AdminMerchantsInner() {
                 >
                   {m.status}
                 </span>
+                {m.reinstated && (
+                  <span className="flex items-center gap-1 rounded-full bg-sky-100 px-2 py-0.5 text-[10.5px] font-semibold text-sky-700">
+                    <RotateCcw className="h-3 w-3" />
+                    Reinstated
+                  </span>
+                )}
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold capitalize ${
                     VERIFICATION_TONE[m.verification] || "bg-shop-bg text-shop-text"
@@ -328,7 +349,9 @@ function AdminMerchantsInner() {
                 ? "No merchants found."
                 : verificationFilter
                   ? "No merchants pending verification."
-                  : "No merchants yet."}
+                  : reinstatedFilter
+                    ? "No reinstated merchants."
+                    : "No merchants yet."}
             </p>
           )}
         </div>
