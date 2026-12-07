@@ -43,6 +43,11 @@ yarn-error.log*
 # draft legal docs at repo root - not site assets, address separately
 /*.docx
 
+# draft SEO/content docs at repo root (audits, draft articles) - not site
+# assets, published by hand once the founder signs off on the wording
+/*.md
+!/README.md
+
 # local agent config
 /.claude/
 
