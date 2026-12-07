@@ -28,6 +28,7 @@ import {
   PARTNER_PLATFORM_FEE_RATE,
   partnerPayoutSuggestion,
 } from "@/lib/merchant-data";
+import { stripHtml } from "@/lib/text-format";
 import { useMediaUpload } from "@/lib/api/mediaApi";
 import { useGetMerchantOverviewQuery } from "@/lib/api/merchantApi";
 import { useImageCropUpload } from "@/app/Components/Media/useImageCropUpload";
@@ -544,6 +545,7 @@ export default function ProductForm({
   // ── what's blocking "Submit for Review" / "Publish" ──────────────────
   const problems = [];
   if (!title.trim()) problems.push("Add a product title.");
+  if (!stripHtml(description)) problems.push("Add a product description.");
   if (deliveryType !== "digital" && !(basePrice > 0)) {
     problems.push(
       isGroup
@@ -747,8 +749,7 @@ export default function ProductForm({
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-[13px] font-semibold text-shop-heading">
-              Description{" "}
-              <span className="font-normal text-shop-text">(optional)</span>
+              Description
             </span>
             <DescriptionEditor
               value={description}
