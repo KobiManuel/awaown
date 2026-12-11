@@ -4,6 +4,7 @@ import "./globals.css";
 import ReduxProvider from "@/app/Components/Providers/ReduxProvider";
 import PublicCommerceGate from "@/app/Components/Providers/PublicCommerceGate";
 // import PublicWhatsAppButton from "@/app/Components/Providers/PublicWhatsAppButton";
+import AIChatWidget from "@/app/Components/Providers/AIChatWidget";
 import StoreContextTracker from "@/app/Components/Providers/StoreContextTracker";
 import GoogleAnalytics from "@/app/Components/Providers/GoogleAnalytics";
 import MetaPixel from "@/app/Components/Providers/MetaPixel";
@@ -73,6 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
           {children}
           {/* <PublicWhatsAppButton /> */}
+          <AIChatWidget />
           <ModalRoot />
         </ReduxProvider>
       </body>
