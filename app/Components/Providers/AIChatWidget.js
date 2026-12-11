@@ -67,6 +67,7 @@ export default function AIChatWidget() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([WELCOME]);
+  const [limited, setLimited] = useState(false);
   const [sendMessage, { isLoading }] = useSendAssistantMessageMutation();
   const scrollRef = useRef(null);
 
@@ -81,7 +82,7 @@ export default function AIChatWidget() {
   async function handleSend(e) {
     e.preventDefault();
     const text = input.trim();
-    if (!text || isLoading) return;
+    if (!text || isLoading || limited) return;
 
     setMessages((prev) => [...prev, { role: "user", text }]);
     setInput("");
@@ -97,6 +98,7 @@ export default function AIChatWidget() {
           needsHuman: res.needsHuman,
         },
       ]);
+      if (res.limited) setLimited(true);
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -218,12 +220,17 @@ export default function AIChatWidget() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Type a product you're looking for..."
-                className="flex-1 rounded-full border border-grey-100 bg-grey-100/50 px-3 py-2 text-sm text-grey-p600 outline-none focus:border-awaown-purple"
+                disabled={limited}
+                placeholder={
+                  limited
+                    ? "Daily question limit reached"
+                    : "Type a product you're looking for..."
+                }
+                className="flex-1 rounded-full border border-grey-100 bg-grey-100/50 px-3 py-2 text-sm text-grey-p600 outline-none focus:border-awaown-purple disabled:opacity-60"
               />
               <button
                 type="submit"
-                disabled={!input.trim() || isLoading}
+                disabled={!input.trim() || isLoading || limited}
                 aria-label="Send"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-awaown-purple text-white disabled:opacity-40"
               >
